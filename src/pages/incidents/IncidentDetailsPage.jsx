@@ -14,7 +14,8 @@ import {
   Paperclip,
   CheckCircle2,
   Bot,
-  FileText
+  FileText,
+  Wrench
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import incidentService from '../../services/incidentService'
@@ -854,11 +855,11 @@ export const IncidentDetailsPage = () => {
             </div>
           )}
 
-          {interventions.length > 0 && (
-            <div className="card">
-              <div className="card-header">
-                <h3 className="card-title">Interventions terrain</h3>
-              </div>
+          <div className="card">
+            <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 className="card-title">Interventions terrain</h3>
+            </div>
+            {interventions.length > 0 ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {interventions.map((inv) => (
                   <div key={inv.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--color-border-light)' }}>
@@ -866,8 +867,9 @@ export const IncidentDetailsPage = () => {
                       <div style={{ fontWeight: 600, fontSize: '0.875rem', color: 'var(--color-primary)' }}>
                         {inv.reference}
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
                         <StatusBadge value={inv.status} type="interventionStatus" />
+                        {inv.assignedAgentName && <span>• {inv.assignedAgentName}</span>}
                       </div>
                     </div>
                     <Link to={`/interventions/${inv.id}`} className="btn btn-outline btn-sm" style={{ padding: '4px 8px' }}>
@@ -876,8 +878,14 @@ export const IncidentDetailsPage = () => {
                   </div>
                 ))}
               </div>
-            </div>
-          )}
+            ) : (
+              <EmptyState
+                icon={Wrench}
+                title="Aucune intervention"
+                description="Les interventions sont planifiées à partir d'une charte d'intervention validée."
+              />
+            )}
+          </div>
         </div>
       </div>
 

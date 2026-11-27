@@ -14,6 +14,7 @@ import AIAnalysisPage from '../pages/ai-analysis/AIAnalysisPage'
 import ChartersPage from '../pages/charters/ChartersPage'
 import CharterDetailsPage from '../pages/charters/CharterDetailsPage'
 import InterventionsPage from '../pages/interventions/InterventionsPage'
+import InterventionDetailsPage from '../pages/interventions/InterventionDetailsPage'
 import NotificationsPage from '../pages/notifications/NotificationsPage'
 import UsersPage from '../pages/users/UsersPage'
 import SettingsPage from '../pages/settings/SettingsPage'
@@ -89,6 +90,7 @@ export const AppRoutes = () => {
         <Route path="/charters" element={<ChartersPage />} />
         <Route path="/charters/:id" element={<CharterDetailsPage />} />
         <Route path="/interventions" element={<InterventionsPage />} />
+        <Route path="/interventions/:id" element={<InterventionDetailsPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route
           path="/users"

@@ -1,0 +1,409 @@
+.intervention-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.intervention-alert svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.intervention-alert-success {
+  background-color: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+  color: var(--color-success);
+}
+
+.intervention-alert-error {
+  background-color: var(--color-danger-bg);
+  border: 1px solid var(--color-danger-border);
+  color: var(--color-danger);
+}
+
+.intervention-alert-info {
+  background-color: var(--color-blue-50);
+  border: 1px solid var(--color-blue-200);
+  color: var(--color-blue-700);
+}
+
+.intervention-alert-warning {
+  background-color: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  color: var(--color-warning);
+}
+
+.intervention-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.intervention-stat-card {
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.intervention-stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-blue-50);
+  color: var(--color-blue-700);
+  flex-shrink: 0;
+}
+
+.intervention-stat-icon.warning {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.intervention-stat-icon.success {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.intervention-stat-icon.primary {
+  background-color: var(--color-blue-100);
+  color: var(--color-blue-800);
+}
+
+.intervention-stat-value {
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  color: var(--color-navy-900);
+  line-height: 1.2;
+}
+
+.intervention-stat-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.intervention-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.intervention-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.intervention-search-wrapper {
+  position: relative;
+  min-width: 260px;
+  flex: 1;
+  max-width: 400px;
+}
+
+.intervention-search-wrapper svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.intervention-search-input {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px 0 36px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  background-color: var(--color-bg-card);
+  color: var(--color-text-main);
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+
+.intervention-search-input:focus {
+  border-color: var(--color-blue-600);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.intervention-select-filter {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  background-color: var(--color-bg-card);
+  color: var(--color-text-main);
+  outline: none;
+  cursor: pointer;
+}
+
+.intervention-select-filter:focus {
+  border-color: var(--color-blue-600);
+}
+
+.intervention-cell-primary {
+  font-weight: 600;
+  color: var(--color-navy-800);
+}
+
+.intervention-cell-link {
+  color: var(--color-blue-700);
+  text-decoration: none;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.intervention-cell-link:hover {
+  color: var(--color-blue-800);
+  text-decoration: underline;
+}
+
+.intervention-cell-secondary {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+.intervention-detail-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 992px) {
+  .intervention-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.intervention-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.intervention-step-card {
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.intervention-step-card.status-bloquee {
+  border-color: var(--color-danger);
+  background-color: #fef2f2;
+}
+
+.intervention-step-card.status-en-cours {
+  border-color: var(--color-blue-600);
+  background-color: #f8faff;
+  box-shadow: 0 0 0 1px var(--color-blue-600);
+}
+
+.intervention-step-card.status-terminee {
+  border-color: var(--color-success-border);
+  background-color: #f0fdf4;
+}
+
+.intervention-step-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.intervention-step-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.intervention-step-number {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--color-blue-100);
+  color: var(--color-navy-800);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: var(--font-size-xs);
+  flex-shrink: 0;
+}
+
+.intervention-step-card.status-terminee .intervention-step-number {
+  background-color: var(--color-success);
+  color: #fff;
+}
+
+.intervention-step-card.status-bloquee .intervention-step-number {
+  background-color: var(--color-danger);
+  color: #fff;
+}
+
+.intervention-step-card.status-en-cours .intervention-step-number {
+  background-color: var(--color-blue-600);
+  color: #fff;
+}
+
+.intervention-step-title {
+  font-weight: 600;
+  font-size: var(--font-size-base);
+  color: var(--color-navy-900);
+}
+
+.intervention-step-body {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-main);
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.intervention-step-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  padding-top: 10px;
+  border-top: 1px dashed var(--color-border);
+}
+
+.intervention-step-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.intervention-step-block-alert {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background-color: #fee2e2;
+  border: 1px solid #fca5a5;
+  border-radius: var(--radius-md);
+  color: #991b1b;
+  font-size: var(--font-size-xs);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.intervention-step-notes-box {
+  margin-top: 10px;
+  padding: 10px 14px;
+  background-color: var(--color-bg-main);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-main);
+}
+
+.intervention-step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.intervention-progress-track {
+  width: 100%;
+  height: 8px;
+  background-color: var(--color-border-light);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+.intervention-progress-fill {
+  height: 100%;
+  background-color: var(--color-blue-600);
+  border-radius: var(--radius-full);
+  transition: width 0.3s ease;
+}
+
+.intervention-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border-light);
+  font-size: var(--font-size-sm);
+}
+
+.intervention-info-row:last-child {
+  border-bottom: none;
+}
+
+.intervention-info-label {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.intervention-info-value {
+  color: var(--color-navy-900);
+  font-weight: 600;
+  text-align: right;
+}
+
+.intervention-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.intervention-report-preview {
+  background-color: #f8fafc;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-main);
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+.intervention-cancel-preview {
+  background-color: #fff1f2;
+  border: 1px solid #fecdd3;
+  border-radius: var(--radius-md);
+  padding: 16px;
+  font-size: var(--font-size-sm);
+  color: #9f1239;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}

@@ -11,10 +11,13 @@ import {
   FileText,
   Send,
   ShieldCheck,
+  Wrench,
   XCircle
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import charterService from '../../services/charterService'
+import interventionService from '../../services/interventionService'
+import CreateInterventionModal from '../interventions/components/CreateInterventionModal'
 import Button from '../../components/common/Button'
 import EmptyState from '../../components/common/EmptyState'
 import Loading from '../../components/common/Loading'
@@ -52,6 +55,8 @@ export const CharterDetailsPage = () => {
   const [rejectionReason, setRejectionReason] = useState('')
   const [decisionError, setDecisionError] = useState('')
   const [decisionLoading, setDecisionLoading] = useState(false)
+  const [associatedIntervention, setAssociatedIntervention] = useState(null)
+  const [isInterventionModalOpen, setIsInterventionModalOpen] = useState(false)
 
   const fetchCharter = useCallback(async () => {
     setLoading(true)
@@ -59,6 +64,20 @@ export const CharterDetailsPage = () => {
     try {
       const data = await charterService.getCharterById(id)
       setCharter(data)
+
+      if (data?.incidentId) {
+        try {
+          const intervList = await interventionService.getInterventionsByIncident(data.incidentId)
+          if (Array.isArray(intervList)) {
+            const currentCharterId = Number(id)
+            const matched = intervList.find((inv) => inv.charterId === currentCharterId && inv.status !== 'ANNULEE') ||
+              intervList.find((inv) => inv.charterId === currentCharterId)
+            setAssociatedIntervention(matched || null)
+          }
+        } catch {
+          setAssociatedIntervention(null)
+        }
+      }
     } catch (err) {
       setError(err.message || 'Impossible de charger la charte')
     } finally {
@@ -239,6 +258,22 @@ export const CharterDetailsPage = () => {
               Refuser
             </Button>
           )}
+          {charter.status === 'VALIDEE' && !editing && (
+            associatedIntervention ? (
+              <Link to={`/interventions/${associatedIntervention.id}`} className="btn btn-outline btn-sm">
+                <Wrench size={14} /> Voir l'intervention
+              </Link>
+            ) : canManage ? (
+              <Button
+                variant="primary"
+                size="sm"
+                icon={Wrench}
+                onClick={() => setIsInterventionModalOpen(true)}
+              >
+                Planifier intervention
+              </Button>
+            ) : null
+          )}
         </div>
       </div>
 
@@ -253,6 +288,25 @@ export const CharterDetailsPage = () => {
         <div className="charter-alert charter-alert-error">
           <AlertTriangle size={18} />
           <span>{error}</span>
+        </div>
+      )}
+
+      {associatedIntervention && (
+        <div className="charter-alert charter-alert-info" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <Wrench size={18} />
+            <div>
+              <div>Intervention rattachée : <strong>{associatedIntervention.reference}</strong> — <StatusBadge value={associatedIntervention.status} type="interventionStatus" /></div>
+              {associatedIntervention.assignedAgentName && (
+                <div style={{ fontSize: '0.75rem', marginTop: '2px' }}>
+                  Agent assigné : {associatedIntervention.assignedAgentName}
+                </div>
+              )}
+            </div>
+          </div>
+          <Link to={`/interventions/${associatedIntervention.id}`} className="btn btn-outline btn-sm">
+            Consulter l'intervention <ArrowUpRight size={14} />
+          </Link>
         </div>
       )}
 
@@ -463,6 +517,17 @@ export const CharterDetailsPage = () => {
           )}
         </div>
       </Modal>
+
+      <CreateInterventionModal
+        isOpen={isInterventionModalOpen}
+        onClose={() => setIsInterventionModalOpen(false)}
+        charter={charter}
+        onSuccess={(created) => {
+          setAssociatedIntervention(created)
+          setSuccess(`L'intervention ${created.reference} a été planifiée avec succès.`)
+          setTimeout(() => setSuccess(''), 5000)
+        }}
+      />
     </div>
   )
 }
