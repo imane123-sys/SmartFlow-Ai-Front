@@ -4,11 +4,7 @@ export const attachmentService = {
   uploadAttachment: async (incidentId, file) => {
     const formData = new FormData()
     formData.append('file', file)
-    return await api.post(`/incidents/${incidentId}/attachments`, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
-      }
-    })
+    return await api.post(`/incidents/${incidentId}/attachments`, formData)
   },
 
   getAttachmentsByIncident: async (incidentId) => {
@@ -26,7 +22,7 @@ export const attachmentService = {
     document.body.appendChild(link)
     link.click()
     link.remove()
-    window.URL.revokeObjectURL(url)
+    setTimeout(() => window.URL.revokeObjectURL(url), 10000)
   },
 
   deleteAttachment: async (id) => {

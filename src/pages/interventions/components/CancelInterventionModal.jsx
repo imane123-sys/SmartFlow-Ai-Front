@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import Modal from '../../../components/common/Modal'
 import Button from '../../../components/common/Button'
 import interventionService from '../../../services/interventionService'
+import { mergeMutationResponse } from '../../../utils/formatters'
 import { AlertCircle, AlertTriangle } from 'lucide-react'
 
 export const CancelInterventionModal = ({
@@ -34,7 +35,7 @@ export const CancelInterventionModal = ({
       const updated = await interventionService.cancelIntervention(intervention.id, {
         cancellationReason: trimmed
       })
-      onSuccess(updated)
+      onSuccess(mergeMutationResponse(intervention, updated, {}, 'intervention'))
       onClose()
     } catch (err) {
       setError(err.message || 'Impossible d\'annuler l\'intervention')
@@ -85,7 +86,7 @@ export const CancelInterventionModal = ({
           </div>
           <textarea
             id="cancellationReason"
-            className="input"
+            className="input-field"
             rows={4}
             placeholder="Expliquez la raison de l'annulation (doublon, incident non reproductible, changement de planning...)"
             value={cancellationReason}

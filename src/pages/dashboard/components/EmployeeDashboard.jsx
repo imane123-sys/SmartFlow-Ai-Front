@@ -116,21 +116,21 @@ export const EmployeeDashboard = () => {
             <StatCard
               title="Mes signalements"
               value={totalCount}
-              subtext="Total des incidents déclarés"
+              subtext="Total sur toutes les pages"
               icon={AlertTriangle}
               variant="navy"
             />
             <StatCard
               title="En cours de traitement"
               value={inProgressCount}
-              subtext="Prise en charge active"
+              subtext="Sur les incidents affichés"
               icon={Clock}
               variant="primary"
             />
             <StatCard
               title="Incidents résolus"
               value={resolvedCount}
-              subtext="Intervention clôturée"
+              subtext="Sur les incidents affichés"
               icon={CheckCircle2}
               variant="success"
             />

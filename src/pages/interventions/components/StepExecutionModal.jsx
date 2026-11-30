@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import Modal from '../../../components/common/Modal'
 import Button from '../../../components/common/Button'
 import interventionService from '../../../services/interventionService'
+import { mergeMutationResponse } from '../../../utils/formatters'
 import { AlertCircle, AlertTriangle, CheckCircle, Clock } from 'lucide-react'
 
 export const StepExecutionModal = ({
@@ -9,6 +10,7 @@ export const StepExecutionModal = ({
   onClose,
   onSuccess,
   interventionId,
+  intervention = null,
   step,
   mode = 'edit'
 }) => {
@@ -71,7 +73,7 @@ export const StepExecutionModal = ({
       }
 
       const updated = await interventionService.updateStep(interventionId, step.id, payload)
-      onSuccess(updated)
+      onSuccess(mergeMutationResponse(intervention, updated, {}, 'intervention'))
       onClose()
     } catch (err) {
       setError(err.message || 'Impossible de mettre à jour l\'étape')
@@ -145,14 +147,14 @@ export const StepExecutionModal = ({
             </label>
             <textarea
               id="stepBlockReason"
-              className="input"
+              className="input-field"
               rows={3}
               placeholder="Ex : Pièce de rechange manquante, accès local technique restreint..."
               value={blockReason}
               onChange={(e) => setBlockReason(e.target.value)}
               required
             />
-            <span className="input-helper">
+            <span className="input-helper-text">
               Décrivez précisément la cause du blocage pour l'équipe technique.
             </span>
           </div>
@@ -166,8 +168,8 @@ export const StepExecutionModal = ({
             id="stepActualDuration"
             type="number"
             min="1"
-            className="input"
-            placeholder={step?.estimatedDurationMinutes ? `Estimée : ${step.estimatedDurationMinutes} min` : 'Ex : 45'}
+              className="input-field"
+              placeholder={step?.estimatedDurationMinutes ? `Estimée : ${step.estimatedDurationMinutes} min` : 'Ex : 45'}
             value={actualDurationMinutes}
             onChange={(e) => setActualDurationMinutes(e.target.value)}
           />
@@ -179,7 +181,8 @@ export const StepExecutionModal = ({
           </label>
           <textarea
             id="stepAgentNotes"
-            className="input"
+              className="input-field"
+
             rows={3}
             placeholder="Actions réalisées, vérifications effectuées, références de matériel utilisé..."
             value={agentNotes}

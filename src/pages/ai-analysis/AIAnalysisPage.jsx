@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Sparkles,
@@ -40,37 +40,18 @@ export const AIAnalysisPage = () => {
   const [aiError, setAiError] = useState('')
   const [applyingPriority, setApplyingPriority] = useState(false)
 
-  const fetchIncidents = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const params = {
-        page: 0,
-        size: 50,
-        sort: 'createdAt,desc'
-      }
-      if (statusFilter) params.status = statusFilter
-      if (searchTerm) params.search = searchTerm
+  const selectedIncidentRef = useRef(null)
 
-      const res = await incidentService.searchIncidents(params)
-      const list = res.content || []
-      setIncidents(list)
+  const clearSelectedIncident = useCallback(() => {
+    selectedIncidentRef.current = null
+    setSelectedIncident(null)
+    setSelectedAnalysisId(null)
+    setIncidentAnalyses([])
+    setAiError('')
+  }, [])
 
-      if (list.length > 0 && !selectedIncident) {
-        handleSelectIncident(list[0])
-      }
-    } catch (err) {
-      setError(err.message || 'Impossible de charger la liste des incidents.')
-    } finally {
-      setLoading(false)
-    }
-  }, [statusFilter, searchTerm])
-
-  useEffect(() => {
-    fetchIncidents()
-  }, [fetchIncidents])
-
-  const handleSelectIncident = async (inc) => {
+  const handleSelectIncident = useCallback(async (inc) => {
+    selectedIncidentRef.current = inc
     setSelectedIncident(inc)
     setSelectedAnalysisId(null)
     setIncidentAnalyses([])
@@ -88,7 +69,38 @@ export const AIAnalysisPage = () => {
     } finally {
       setLoadingAnalyses(false)
     }
-  }
+  }, [])
+
+  const fetchIncidents = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const params = {
+        page: 0,
+        size: 50,
+        sort: 'createdAt,desc'
+      }
+      if (statusFilter) params.status = statusFilter
+      const trimmedSearch = searchTerm.trim()
+      if (trimmedSearch) params.search = trimmedSearch
+
+      const res = await incidentService.searchIncidents(params)
+      const list = res.content || []
+      setIncidents(list)
+
+      if (list.length > 0 && !selectedIncidentRef.current) {
+        handleSelectIncident(list[0])
+      }
+    } catch (err) {
+      setError(err.message || 'Impossible de charger la liste des incidents.')
+    } finally {
+      setLoading(false)
+    }
+  }, [statusFilter, searchTerm, handleSelectIncident])
+
+  useEffect(() => {
+    fetchIncidents()
+  }, [fetchIncidents])
 
   const handleRunAnalysis = async () => {
     if (!selectedIncident) return
@@ -169,7 +181,7 @@ export const AIAnalysisPage = () => {
             <span>SmartFlow AI Diagnostics & Gemini</span>
           </div>
           <p className="ai-banner-desc">
-            Module d'analyse prédictive et d'assistance au diagnostic basé sur Google Gemini.
+            Module d'analyse prédictive et d'assistance au diagnostic basé sur l'analyse intelligente des incidents.
             Évaluez automatiquement la sévérité d'un incident, détectez les causes potentielles
             et générez des recommandations concrètes pour guider les équipes techniques.
           </p>
@@ -177,7 +189,7 @@ export const AIAnalysisPage = () => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-end' }}>
           <div className="ai-header-badge" style={{ backgroundColor: '#ffffff', color: '#0f2d59' }}>
             <BrainCircuit size={14} />
-            Gemini 2.5 Flash
+            Analyse Gemini
           </div>
           <span style={{ fontSize: 'var(--font-size-xs)', color: '#93c5fd' }}>
             Aide à la décision sous validation humaine
@@ -254,11 +266,14 @@ export const AIAnalysisPage = () => {
               />
               <input
                 type="text"
-                className="filter-search-input"
+                 className="intervention-search-input"
                 style={{ paddingLeft: '32px' }}
                 placeholder="Réf ou titre..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => {
+                  clearSelectedIncident()
+                  setSearchTerm(e.target.value)
+                }}
               />
             </div>
 
@@ -266,7 +281,10 @@ export const AIAnalysisPage = () => {
               className="filter-select"
               style={{ width: '140px' }}
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => {
+                clearSelectedIncident()
+                setStatusFilter(e.target.value)
+              }}
             >
               <option value="">Tous les statuts</option>
               <option value="NOUVEAU">Nouveau</option>
@@ -438,7 +456,7 @@ export const AIAnalysisPage = () => {
                     Aucune analyse IA disponible pour cet incident
                   </h3>
                   <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-muted)', maxWidth: '440px', margin: '0 auto 20px', lineHeight: 1.6 }}>
-                    Déclenchez Google Gemini pour extraire un diagnostic automatisé, suggérer le niveau d'urgence adéquat et formuler des pistes de résolution.
+                    Déclenchez l'analyse IA pour extraire un diagnostic automatisé, suggérer le niveau d'urgence adéquat et formuler des pistes de résolution.
                   </p>
                   {canAnalyze && (
                     <Button

@@ -7,7 +7,7 @@ import notificationService from '../../services/notificationService'
 export const Topbar = () => {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
-  const [unreadCount, setUnreadCount] = useState(0)
+  const [unreadCount, setUnreadCount] = useState(null)
 
   useEffect(() => {
     let isMounted = true
@@ -18,7 +18,7 @@ export const Topbar = () => {
           setUnreadCount(response.unreadCount)
         }
       } catch {
-        if (isMounted) setUnreadCount(0)
+        return
       }
     }
     if (user) {
@@ -54,7 +54,7 @@ export const Topbar = () => {
           aria-label="Notifications"
         >
           <Bell size={16} />
-          {unreadCount > 0 && (
+          {typeof unreadCount === 'number' && unreadCount > 0 && (
             <span
               style={{
                 position: 'absolute',

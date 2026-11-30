@@ -27,6 +27,7 @@ export const CreateIncidentPage = () => {
 
   const [fieldErrors, setFieldErrors] = useState({})
   const [globalError, setGlobalError] = useState('')
+  const [uploadWarning, setUploadWarning] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
@@ -106,6 +107,8 @@ export const CreateIncidentPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setGlobalError('')
+    setUploadWarning('')
+    setSuccessMessage('')
 
     if (!validateForm()) {
       return
@@ -124,17 +127,31 @@ export const CreateIncidentPage = () => {
       }
 
       const createdIncident = await incidentService.createIncident(payload)
+      const incidentId = createdIncident?.id
+      const reference = createdIncident?.reference
 
-      if (file && createdIncident?.id) {
+      if (incidentId === undefined || incidentId === null || incidentId === '') {
+        throw new Error('Le backend n’a pas renvoyé d’identifiant d’incident.')
+      }
+
+      let uploadFailed = false
+      if (file) {
         try {
-          await attachmentService.uploadAttachment(createdIncident.id, file)
-        } catch {
+          await attachmentService.uploadAttachment(incidentId, file)
+        } catch (uploadError) {
+          uploadFailed = true
+          setUploadWarning(uploadError?.message || 'La pièce jointe n’a pas pu être téléversée.')
         }
       }
 
-      setSuccessMessage(`L'incident ${createdIncident.reference} a été déclaré avec succès.`)
+      const baseMessage = reference
+        ? `L'incident ${reference} a été déclaré avec succès.`
+        : 'L’incident a été déclaré avec succès.'
+      setSuccessMessage(uploadFailed
+        ? `${baseMessage} La pièce jointe n’a pas été enregistrée.`
+        : baseMessage)
       setTimeout(() => {
-        navigate(`/incidents/${createdIncident.id}`)
+        navigate(`/incidents/${incidentId}`)
       }, 1200)
     } catch (err) {
       setGlobalError(err.message || "Erreur lors de la création de l'incident.")
@@ -186,6 +203,28 @@ export const CreateIncidentPage = () => {
         >
           <AlertCircle size={18} />
           <span>{globalError}</span>
+        </div>
+      )}
+
+      {uploadWarning && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+            padding: '12px 16px',
+            backgroundColor: 'var(--color-warning-bg)',
+            border: '1px solid var(--color-warning-border)',
+            borderRadius: 'var(--radius-md)',
+            color: 'var(--color-text-main)',
+            fontSize: 'var(--font-size-sm)',
+            marginBottom: '20px'
+          }}
+        >
+          <AlertCircle size={18} />
+          <span>
+            L'incident a été créé, mais la pièce jointe n'a pas été enregistrée : {uploadWarning}
+          </span>
         </div>
       )}
 

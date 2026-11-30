@@ -25,7 +25,7 @@ import Modal from '../../components/common/Modal'
 import StatusBadge from '../../components/common/StatusBadge'
 import CharterForm from './components/CharterForm'
 import { applyCharterResponse } from './charterHelpers'
-import { formatDateTime } from '../../utils/formatters'
+import { formatDateTime, getMutationEntity, mergeMutationResponse } from '../../utils/formatters'
 
 const decisionTitles = {
   submit: 'Soumettre la charte',
@@ -69,9 +69,10 @@ export const CharterDetailsPage = () => {
         try {
           const intervList = await interventionService.getInterventionsByIncident(data.incidentId)
           if (Array.isArray(intervList)) {
-            const currentCharterId = Number(id)
-            const matched = intervList.find((inv) => inv.charterId === currentCharterId && inv.status !== 'ANNULEE') ||
-              intervList.find((inv) => inv.charterId === currentCharterId)
+            const currentCharterId = String(id)
+            const matchesCharter = (inv) => inv.charterId != null && String(inv.charterId) === currentCharterId
+            const matched = intervList.find((inv) => matchesCharter(inv) && inv.status !== 'ANNULEE') ||
+              intervList.find(matchesCharter)
             setAssociatedIntervention(matched || null)
           }
         } catch {
@@ -523,8 +524,12 @@ export const CharterDetailsPage = () => {
         onClose={() => setIsInterventionModalOpen(false)}
         charter={charter}
         onSuccess={(created) => {
-          setAssociatedIntervention(created)
-          setSuccess(`L'intervention ${created.reference} a été planifiée avec succès.`)
+          const normalized = mergeMutationResponse(null, created, {}, 'intervention')
+          setAssociatedIntervention(normalized)
+          const reference = getMutationEntity(created, 'intervention')?.reference
+          setSuccess(reference
+            ? `L'intervention ${reference} a été planifiée avec succès.`
+            : 'L’intervention a été planifiée avec succès.')
           setTimeout(() => setSuccess(''), 5000)
         }}
       />

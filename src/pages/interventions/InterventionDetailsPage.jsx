@@ -27,7 +27,7 @@ import AssignAgentModal from './components/AssignAgentModal'
 import StepExecutionModal from './components/StepExecutionModal'
 import CompleteInterventionModal from './components/CompleteInterventionModal'
 import CancelInterventionModal from './components/CancelInterventionModal'
-import { formatDateTime } from '../../utils/formatters'
+import { formatDateTime, mergeMutationResponse } from '../../utils/formatters'
 
 export const InterventionDetailsPage = () => {
   const { id } = useParams()
@@ -54,7 +54,7 @@ export const InterventionDetailsPage = () => {
     setError('')
     try {
       const data = await interventionService.getInterventionById(id)
-      setIntervention(data)
+      setIntervention(mergeMutationResponse(null, data, {}, 'intervention'))
     } catch (err) {
       setError(err.message || 'Impossible de charger les détails de l\'intervention')
     } finally {
@@ -83,7 +83,7 @@ export const InterventionDetailsPage = () => {
     setError('')
     try {
       const updated = await interventionService.startIntervention(intervention.id)
-      setIntervention(updated)
+      setIntervention((current) => mergeMutationResponse(current, updated, {}, 'intervention'))
       setSuccess('L\'intervention a été démarrée avec succès.')
       setIsStartConfirmOpen(false)
       setTimeout(() => setSuccess(''), 5000)
@@ -101,7 +101,7 @@ export const InterventionDetailsPage = () => {
       const updated = await interventionService.updateStep(intervention.id, step.id, {
         status: 'EN_COURS'
       })
-      setIntervention(updated)
+      setIntervention((current) => mergeMutationResponse(current, updated, {}, 'intervention'))
       setSuccess(`L'étape ${step.stepOrder} est désormais en cours d'exécution.`)
       setTimeout(() => setSuccess(''), 4000)
     } catch (err) {
@@ -118,7 +118,7 @@ export const InterventionDetailsPage = () => {
       const updated = await interventionService.updateStep(intervention.id, step.id, {
         status: 'EN_COURS'
       })
-      setIntervention(updated)
+      setIntervention((current) => mergeMutationResponse(current, updated, {}, 'intervention'))
       setSuccess(`L'étape ${step.stepOrder} a été débloquée et repasse en cours.`)
       setTimeout(() => setSuccess(''), 4000)
     } catch (err) {
@@ -457,19 +457,19 @@ export const InterventionDetailsPage = () => {
               <div className="intervention-info-row">
                 <span className="intervention-info-label">Planifiée le</span>
                 <span className="intervention-info-value">
-                  {formatDateTime(intervention.scheduledStartDate) || 'Non spécifiée'}
+                  {formatDateTime(intervention.scheduledStartDate)}
                 </span>
               </div>
               <div className="intervention-info-row">
                 <span className="intervention-info-label">Début effectif</span>
                 <span className="intervention-info-value">
-                  {formatDateTime(intervention.actualStartDate) || 'Non démarrée'}
+                  {formatDateTime(intervention.actualStartDate)}
                 </span>
               </div>
               <div className="intervention-info-row">
                 <span className="intervention-info-label">Fin effective</span>
                 <span className="intervention-info-value">
-                  {formatDateTime(intervention.actualEndDate) || 'En cours ou non terminée'}
+                  {formatDateTime(intervention.actualEndDate)}
                 </span>
               </div>
               <div className="intervention-info-row">
@@ -558,8 +558,11 @@ export const InterventionDetailsPage = () => {
         onClose={() => setIsAssignModalOpen(false)}
         intervention={intervention}
         onSuccess={(updated) => {
-          setIntervention(updated)
-          setSuccess(`L'agent a été affecté à l'intervention ${updated.reference}.`)
+          const normalized = mergeMutationResponse(intervention, updated, {}, 'intervention')
+          setIntervention(normalized)
+          setSuccess(normalized?.reference
+            ? `L'agent a été affecté à l'intervention ${normalized.reference}.`
+            : 'L’agent a été affecté à l’intervention.')
           setTimeout(() => setSuccess(''), 4000)
         }}
       />
@@ -568,10 +571,11 @@ export const InterventionDetailsPage = () => {
         isOpen={isStepModalOpen}
         onClose={() => setIsStepModalOpen(false)}
         interventionId={intervention.id}
+        intervention={intervention}
         step={selectedStep}
         mode={stepModalMode}
         onSuccess={(updated) => {
-          setIntervention(updated)
+          setIntervention((current) => mergeMutationResponse(current, updated, {}, 'intervention'))
           setSuccess('Étape mise à jour avec succès.')
           setTimeout(() => setSuccess(''), 4000)
         }}
@@ -582,7 +586,7 @@ export const InterventionDetailsPage = () => {
         onClose={() => setIsCompleteModalOpen(false)}
         intervention={intervention}
         onSuccess={(updated) => {
-          setIntervention(updated)
+          setIntervention((current) => mergeMutationResponse(current, updated, {}, 'intervention'))
           setSuccess('L\'intervention a été clôturée avec succès et l\'incident est résolu.')
           setTimeout(() => setSuccess(''), 5000)
         }}
@@ -593,7 +597,7 @@ export const InterventionDetailsPage = () => {
         onClose={() => setIsCancelModalOpen(false)}
         intervention={intervention}
         onSuccess={(updated) => {
-          setIntervention(updated)
+          setIntervention((current) => mergeMutationResponse(current, updated, {}, 'intervention'))
           setSuccess('L\'intervention a été annulée avec succès.')
           setTimeout(() => setSuccess(''), 5000)
         }}

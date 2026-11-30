@@ -5,6 +5,10 @@ export const userService = {
     return await api.get('/users', { params })
   },
 
+  getAssignableAgents: async () => {
+    return await api.get('/users/agents')
+  },
+
   getUserById: async (id) => {
     return await api.get(`/users/${id}`)
   },

@@ -37,13 +37,40 @@ import { formatDateTime, formatDate } from '../../utils/formatters'
 import { getCharterId } from '../charters/charterHelpers'
 import AiAnalysisCard from '../ai-analysis/components/AiAnalysisCard'
 
+const terminalStatuses = ['RESOLU', 'CLOTURE', 'REJETE']
+
+const canDeleteAttachment = (attachment, user, isAdmin, isManager) => {
+  if (isAdmin || isManager) return true
+  if (!user?.id) return false
+
+  if (attachment.uploadedById !== undefined && attachment.uploadedById !== null) {
+    return String(attachment.uploadedById) === String(user.id)
+  }
+
+  const fullName = `${user.firstName || ''} ${user.lastName || ''}`.trim()
+  return Boolean(fullName) && attachment.uploadedByName === fullName
+}
+
 const getAvailableTransitions = (currentStatus, role) => {
   if (role === 'AGENT') {
-    return [
-      { value: 'EN_COURS', label: 'En cours d\'intervention' },
-      { value: 'EN_ATTENTE', label: 'Mettre en attente (pièce manquante / blocage)' },
-      { value: 'RESOLU', label: 'Déclarer résolu' }
-    ].filter((t) => t.value !== currentStatus)
+    if (terminalStatuses.includes(currentStatus)) {
+      return []
+    }
+
+    const agentMap = {
+      ASSIGNE: [
+        { value: 'EN_COURS', label: 'En cours d\'intervention' },
+        { value: 'EN_ATTENTE', label: 'Mettre en attente (pièce manquante / blocage)' }
+      ],
+      EN_COURS: [
+        { value: 'EN_ATTENTE', label: 'Mettre en attente (pièce manquante / blocage)' }
+      ],
+      EN_ATTENTE: [
+        { value: 'EN_COURS', label: 'Reprendre en cours' }
+      ]
+    }
+
+    return agentMap[currentStatus] || []
   }
 
   const map = {
@@ -670,7 +697,7 @@ export const IncidentDetailsPage = () => {
                       >
                         <Download size={14} />
                       </button>
-                      {(isAdmin || isManager || att.uploadedByEmail === user?.email) && (
+                      {canDeleteAttachment(att, user, isAdmin, isManager) && (
                         <button
                           type="button"
                           className="btn btn-outline btn-sm"

@@ -1,11 +1,34 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api',
-  headers: {
-    'Content-Type': 'application/json'
-  }
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
 })
+
+const collectMessages = (value, key = '') => {
+  if (typeof value === 'string') {
+    return value.trim() ? (key ? `${key} : ${value.trim()}` : value.trim()) : ''
+  }
+
+  if (Array.isArray(value)) {
+    return value.map((item) => collectMessages(item, key)).filter(Boolean).join(' • ')
+  }
+
+  if (value && typeof value === 'object') {
+    if (typeof value.message === 'string') {
+      return collectMessages(value.message, key)
+    }
+    if (typeof value.error === 'string') {
+      return collectMessages(value.error, key)
+    }
+    return Object.entries(value)
+      .filter(([entryKey]) => !['timestamp', 'status', 'path'].includes(entryKey))
+      .map(([entryKey, entryValue]) => collectMessages(entryValue, entryKey || key))
+      .filter(Boolean)
+      .join(' • ')
+  }
+
+  return ''
+}
 
 api.interceptors.request.use(
   (config) => {
@@ -36,19 +59,19 @@ api.interceptors.response.use(
       }
     }
 
-    let message = 'Une erreur inattendue est survenue'
+    let fallback = 'Une erreur inattendue est survenue'
 
     if (!error.response) {
-      message = 'Impossible de communiquer avec le serveur. Vérifiez que le backend est actif.'
+      fallback = 'Impossible de communiquer avec le serveur. Vérifiez que le backend est actif.'
     } else if (status === 401) {
-      message = error.response.data?.message || 'Email ou mot de passe incorrect'
+      fallback = 'Email ou mot de passe incorrect'
     } else if (status === 403) {
-      message = error.response.data?.message || 'Vous n’avez pas les droits nécessaires pour accéder à cette ressource'
-    } else if (error.response.data?.message) {
-      message = error.response.data.message
-    } else if (error.response.data?.error) {
-      message = error.response.data.error
+      fallback = 'Vous n’avez pas les droits nécessaires pour accéder à cette ressource'
     }
+
+    const message = error.response
+      ? collectMessages(error.response.data) || fallback
+      : fallback
 
     const customError = new Error(message)
     customError.status = status

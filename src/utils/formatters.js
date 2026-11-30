@@ -1,3 +1,31 @@
+const responseMetaKeys = ['message', 'timestamp', 'success', 'status', 'path']
+
+export const getMutationEntity = (response, ...wrapperKeys) => {
+  if (!response || typeof response !== 'object' || Array.isArray(response)) {
+    return null
+  }
+
+  for (const key of wrapperKeys) {
+    const nested = response[key]
+    if (nested && typeof nested === 'object' && !Array.isArray(nested) && Object.keys(nested).length > 0) {
+      return nested
+    }
+  }
+
+  const entityKeys = Object.keys(response).filter((key) => !responseMetaKeys.includes(key))
+  return entityKeys.length > 0 ? response : null
+}
+
+export const mergeMutationResponse = (current, response, fallback = {}, ...wrapperKeys) => {
+  const entity = getMutationEntity(response, ...wrapperKeys)
+
+  if (!entity) {
+    return current ? { ...current, ...fallback } : current
+  }
+
+  return { ...(current || {}), ...fallback, ...entity }
+}
+
 export const formatDate = (dateString) => {
   if (!dateString) return '-'
   try {

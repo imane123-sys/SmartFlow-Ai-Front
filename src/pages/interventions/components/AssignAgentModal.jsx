@@ -4,6 +4,7 @@ import Button from '../../../components/common/Button'
 import interventionService from '../../../services/interventionService'
 import userService from '../../../services/userService'
 import { useAuth } from '../../../context/AuthContext'
+import { mergeMutationResponse } from '../../../utils/formatters'
 import { AlertCircle, UserCheck } from 'lucide-react'
 
 export const AssignAgentModal = ({
@@ -12,7 +13,7 @@ export const AssignAgentModal = ({
   onSuccess,
   intervention
 }) => {
-  const { isAdmin } = useAuth()
+  const { isAdmin, isManager } = useAuth()
   const [agentId, setAgentId] = useState(intervention?.assignedAgentId || '')
   const [agents, setAgents] = useState([])
   const [loading, setLoading] = useState(false)
@@ -26,9 +27,9 @@ export const AssignAgentModal = ({
   }, [intervention])
 
   useEffect(() => {
-    if (isOpen && isAdmin) {
+    if (isOpen && (isAdmin || isManager)) {
       setAgentLoading(true)
-      userService.getAllUsers({ role: 'AGENT', active: true })
+      userService.getAssignableAgents()
         .then((res) => {
           setAgents(Array.isArray(res) ? res : [])
         })
@@ -39,7 +40,7 @@ export const AssignAgentModal = ({
           setAgentLoading(false)
         })
     }
-  }, [isOpen, isAdmin])
+  }, [isOpen, isAdmin, isManager])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -56,7 +57,7 @@ export const AssignAgentModal = ({
       const updated = await interventionService.assignAgent(intervention.id, {
         agentId: parsedAgentId
       })
-      onSuccess(updated)
+      onSuccess(mergeMutationResponse(intervention, updated, {}, 'intervention'))
       onClose()
     } catch (err) {
       setError(err.message || 'Impossible d\'affecter l\'agent à l\'intervention')
@@ -93,7 +94,7 @@ export const AssignAgentModal = ({
           <label className="input-label" htmlFor="agentSelectModal">
             Sélection de l'agent technique *
           </label>
-          {isAdmin ? (
+          {isAdmin || isManager ? (
             <select
               id="agentSelectModal"
               className="intervention-select-filter"
@@ -106,7 +107,7 @@ export const AssignAgentModal = ({
               <option value="">Sélectionner un agent actif</option>
               {agents.map((ag) => (
                 <option key={ag.id} value={ag.id}>
-                  {ag.fullName || ag.email} ({ag.serviceName || 'Sans service'})
+                  {`${ag.firstName || ''} ${ag.lastName || ''}`.trim() || ag.email} ({ag.serviceName || 'Sans service'})
                 </option>
               ))}
             </select>
@@ -114,14 +115,14 @@ export const AssignAgentModal = ({
             <input
               id="agentSelectModal"
               type="number"
-              className="input"
+              className="input-field"
               placeholder="Identifiant de l'agent technique"
               value={agentId}
               onChange={(e) => setAgentId(e.target.value)}
               required
             />
           )}
-          <span className="input-helper">
+          <span className="input-helper-text">
             L'utilisateur doit avoir le rôle AGENT et être actif dans le système.
           </span>
         </div>

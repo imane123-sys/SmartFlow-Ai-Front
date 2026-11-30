@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import Modal from '../../../components/common/Modal'
 import Button from '../../../components/common/Button'
 import interventionService from '../../../services/interventionService'
+import { mergeMutationResponse } from '../../../utils/formatters'
 import { AlertCircle, CheckCircle2, AlertTriangle } from 'lucide-react'
 
 export const CompleteInterventionModal = ({
@@ -36,7 +37,7 @@ export const CompleteInterventionModal = ({
       const updated = await interventionService.completeIntervention(intervention.id, {
         report: trimmed
       })
-      onSuccess(updated)
+      onSuccess(mergeMutationResponse(intervention, updated, {}, 'intervention'))
       onClose()
     } catch (err) {
       setError(err.message || 'Impossible de clôturer l\'intervention')
@@ -101,7 +102,7 @@ export const CompleteInterventionModal = ({
           </div>
           <textarea
             id="interventionReport"
-            className="input"
+            className="input-field"
             rows={5}
             placeholder="Détaillez le travail exécuté, les pièces remplacées, les vérifications fonctionnelles et toute consigne particulière..."
             value={report}

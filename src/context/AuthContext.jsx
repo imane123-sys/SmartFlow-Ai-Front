@@ -3,15 +3,43 @@ import authService from '../services/authService'
 
 const AuthContext = createContext(null)
 
+const buildAuthUser = (response) => {
+  const data = response?.user || response
+  if (!data || typeof data !== 'object') return null
+
+  return {
+    id: data.id,
+    firstName: data.firstName,
+    lastName: data.lastName,
+    email: data.email,
+    role: data.role,
+    serviceId: data.serviceId,
+    serviceName: data.serviceName
+  }
+}
+
+const readStoredUser = () => {
+  const savedUser = localStorage.getItem('user')
+  if (!savedUser) return null
+
+  try {
+    const parsed = JSON.parse(savedUser)
+    if (parsed && typeof parsed === 'object') {
+      return buildAuthUser(parsed)
+    }
+  } catch {
+  }
+
+  localStorage.removeItem('user')
+  return null
+}
+
 export const getDefaultPathForRole = () => {
   return '/dashboard'
 }
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
-    const savedUser = localStorage.getItem('user')
-    return savedUser ? JSON.parse(savedUser) : null
-  })
+  const [user, setUser] = useState(readStoredUser)
   const [token, setToken] = useState(() => localStorage.getItem('token'))
   const [loading, setLoading] = useState(true)
 
@@ -27,7 +55,7 @@ export const AuthProvider = ({ children }) => {
       const savedToken = localStorage.getItem('token')
       if (savedToken) {
         try {
-          const currentUser = await authService.getCurrentUser()
+          const currentUser = buildAuthUser(await authService.getCurrentUser())
           setUser(currentUser)
           localStorage.setItem('user', JSON.stringify(currentUser))
         } catch (error) {
@@ -45,15 +73,7 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     const response = await authService.login({ email, password })
     const authToken = response.token
-    const authUser = {
-      id: response.id,
-      firstName: response.firstName,
-      lastName: response.lastName,
-      email: response.email,
-      role: response.role,
-      serviceId: response.serviceId,
-      serviceName: response.serviceName
-    }
+    const authUser = buildAuthUser(response)
 
     localStorage.setItem('token', authToken)
     localStorage.setItem('user', JSON.stringify(authUser))

@@ -107,21 +107,21 @@ export const AgentDashboard = () => {
             <StatCard
               title="Mes interventions actives"
               value={activeCount}
-              subtext="À traiter ou en cours"
+              subtext="Sur les interventions affichées"
               icon={Clock}
               variant="primary"
             />
             <StatCard
               title="Interventions terminées"
               value={completedCount}
-              subtext="Clôturées avec succès"
+              subtext="Sur les interventions affichées"
               icon={CheckCircle2}
               variant="success"
             />
             <StatCard
               title="Total interventions"
               value={totalInterventions}
-              subtext="Affectées à votre pôle"
+              subtext="Total sur toutes les pages"
               icon={Wrench}
               variant="navy"
             />

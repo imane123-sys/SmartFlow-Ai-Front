@@ -54,11 +54,11 @@ export const AdminManagerDashboard = () => {
 
       const [summaryRes, statusRes, priorityRes, interventionRes, incidentsRes] =
         await Promise.all([
-          dashboardService.getSummary(params).catch(() => null),
-          dashboardService.getIncidentsByStatus(params).catch(() => []),
-          dashboardService.getIncidentsByPriority(params).catch(() => []),
-          dashboardService.getInterventionMetrics(params).catch(() => null),
-          incidentService.searchIncidents({ page: 0, size: 5, sort: 'createdAt,desc' }).catch(() => null)
+          dashboardService.getSummary(params),
+          dashboardService.getIncidentsByStatus(params),
+          dashboardService.getIncidentsByPriority(params),
+          dashboardService.getInterventionMetrics(params),
+          incidentService.searchIncidents({ page: 0, size: 5, sort: 'createdAt,desc' })
         ])
 
       setSummary(summaryRes)

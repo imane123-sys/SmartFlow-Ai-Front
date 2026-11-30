@@ -26,7 +26,7 @@ export const ChartersPage = () => {
   const { hasAnyRole } = useAuth()
   const canManage = hasAnyRole(['MANAGER', 'ADMIN'])
 
-  const incidentFromUrl = searchParams.get('incident')
+  const incidentFromUrl = canManage ? searchParams.get('incident') : null
   const [charters, setCharters] = useState([])
   const [page, setPage] = useState(0)
   const [hasMore, setHasMore] = useState(false)
@@ -121,11 +121,11 @@ export const ChartersPage = () => {
   }, [])
 
   useEffect(() => {
-    if (isCreateModalOpen) {
+    if (canManage && isCreateModalOpen) {
       setCreationError('')
       fetchIncidentOptions('')
     }
-  }, [isCreateModalOpen, fetchIncidentOptions])
+  }, [canManage, isCreateModalOpen, fetchIncidentOptions])
 
   const filteredCharters = useMemo(
     () => charters.filter((charter) => !statusFilter || charter.status === statusFilter),
@@ -139,6 +139,7 @@ export const ChartersPage = () => {
     selectedIncident && !['CLOTURE', 'REJETE'].includes(selectedIncident.status)
 
   const openCreateModal = (incidentId = '') => {
+    if (!canManage) return
     setSelectedIncidentId(incidentId)
     setCreationMode('ai')
     setCreationError('')
@@ -362,7 +363,7 @@ export const ChartersPage = () => {
         </div>
       )}
 
-      <Modal
+      {canManage && <Modal
         isOpen={isCreateModalOpen}
         onClose={closeCreateModal}
         title="Nouvelle charte d'intervention"
@@ -480,7 +481,8 @@ export const ChartersPage = () => {
             </div>
           )}
         </div>
-      </Modal>
+        </Modal>
+      }
     </div>
   )
 }

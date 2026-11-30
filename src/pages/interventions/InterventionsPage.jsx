@@ -19,7 +19,7 @@ import DataTable from '../../components/common/DataTable'
 import Button from '../../components/common/Button'
 import StatusBadge from '../../components/common/StatusBadge'
 import CreateInterventionModal from './components/CreateInterventionModal'
-import { formatDateTime } from '../../utils/formatters'
+import { formatDateTime, getMutationEntity } from '../../utils/formatters'
 
 export const InterventionsPage = () => {
   const navigate = useNavigate()
@@ -249,7 +249,7 @@ export const InterventionsPage = () => {
           </div>
           <div>
             <div className="intervention-stat-value">{totalElements}</div>
-            <div className="intervention-stat-label">Total interventions</div>
+            <div className="intervention-stat-label">Total interventions (toutes pages)</div>
           </div>
         </div>
 
@@ -259,7 +259,7 @@ export const InterventionsPage = () => {
           </div>
           <div>
             <div className="intervention-stat-value">{stats.inProgress}</div>
-            <div className="intervention-stat-label">En cours d'exécution</div>
+            <div className="intervention-stat-label">En cours (page affichée)</div>
           </div>
         </div>
 
@@ -269,7 +269,7 @@ export const InterventionsPage = () => {
           </div>
           <div>
             <div className="intervention-stat-value">{stats.blocked}</div>
-            <div className="intervention-stat-label">En attente / Bloquées</div>
+            <div className="intervention-stat-label">En attente / Bloquées (page affichée)</div>
           </div>
         </div>
 
@@ -279,7 +279,7 @@ export const InterventionsPage = () => {
           </div>
           <div>
             <div className="intervention-stat-value">{stats.completed}</div>
-            <div className="intervention-stat-label">Terminées</div>
+            <div className="intervention-stat-label">Terminées (page affichée)</div>
           </div>
         </div>
       </div>
@@ -335,7 +335,10 @@ export const InterventionsPage = () => {
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         onSuccess={(created) => {
-          setSuccess(`L'intervention ${created.reference} a été créée avec succès.`)
+          const reference = getMutationEntity(created, 'intervention')?.reference
+          setSuccess(reference
+            ? `L'intervention ${reference} a été créée avec succès.`
+            : 'L’intervention a été créée avec succès.')
           fetchInterventions(0)
           setTimeout(() => setSuccess(''), 5000)
         }}

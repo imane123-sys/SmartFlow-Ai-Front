@@ -5,6 +5,7 @@ import Input from '../../../components/common/Input'
 import interventionService from '../../../services/interventionService'
 import userService from '../../../services/userService'
 import { useAuth } from '../../../context/AuthContext'
+import { mergeMutationResponse } from '../../../utils/formatters'
 import { AlertCircle, Calendar, UserCheck, CheckCircle2 } from 'lucide-react'
 
 export const CreateInterventionModal = ({
@@ -14,7 +15,7 @@ export const CreateInterventionModal = ({
   charter = null,
   initialCharterId = null
 }) => {
-  const { isAdmin } = useAuth()
+  const { isAdmin, isManager } = useAuth()
   const [charterId, setCharterId] = useState(charter?.id || initialCharterId || '')
   const [scheduledStartDate, setScheduledStartDate] = useState('')
   const [assignedAgentId, setAssignedAgentId] = useState('')
@@ -32,9 +33,9 @@ export const CreateInterventionModal = ({
   }, [charter, initialCharterId])
 
   useEffect(() => {
-    if (isOpen && isAdmin) {
+    if (isOpen && (isAdmin || isManager)) {
       setAgentLoading(true)
-      userService.getAllUsers({ role: 'AGENT', active: true })
+      userService.getAssignableAgents()
         .then((res) => {
           setAgents(Array.isArray(res) ? res : [])
         })
@@ -45,7 +46,7 @@ export const CreateInterventionModal = ({
           setAgentLoading(false)
         })
     }
-  }, [isOpen, isAdmin])
+  }, [isOpen, isAdmin, isManager])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -72,7 +73,7 @@ export const CreateInterventionModal = ({
       }
 
       const created = await interventionService.createIntervention(payload)
-      onSuccess(created)
+      onSuccess(mergeMutationResponse(null, created, {}, 'intervention'))
       onClose()
     } catch (err) {
       setError(err.message || 'Impossible de créer l\'intervention')
@@ -135,12 +136,12 @@ export const CreateInterventionModal = ({
             <input
               id="scheduledStartDate"
               type="datetime-local"
-              className="input"
+              className="input-field"
               value={scheduledStartDate}
               onChange={(e) => setScheduledStartDate(e.target.value)}
             />
           </div>
-          <span className="input-helper">
+          <span className="input-helper-text">
             Si non renseignée, l'intervention pourra être démarrée manuellement.
           </span>
         </div>
@@ -149,7 +150,7 @@ export const CreateInterventionModal = ({
           <label className="input-label" htmlFor="assignedAgentSelect">
             Agent technique assigné (optionnel)
           </label>
-          {isAdmin ? (
+          {isAdmin || isManager ? (
             <select
               id="assignedAgentSelect"
               className="intervention-select-filter"
@@ -161,7 +162,7 @@ export const CreateInterventionModal = ({
               <option value="">Sélectionner un agent (optionnel)</option>
               {agents.map((ag) => (
                 <option key={ag.id} value={ag.id}>
-                  {ag.fullName || ag.email} ({ag.serviceName || 'Sans service'})
+                  {`${ag.firstName || ''} ${ag.lastName || ''}`.trim() || ag.email} ({ag.serviceName || 'Sans service'})
                 </option>
               ))}
             </select>
@@ -169,13 +170,13 @@ export const CreateInterventionModal = ({
             <input
               id="assignedAgentSelect"
               type="number"
-              className="input"
+              className="input-field"
               placeholder="Identifiant de l'agent (optionnel)"
               value={assignedAgentId}
               onChange={(e) => setAssignedAgentId(e.target.value)}
             />
           )}
-          <span className="input-helper">
+          <span className="input-helper-text">
             Si un agent est affecté dès la création, le statut initial sera "AFFECTÉE", sinon "PLANIFIÉE".
           </span>
         </div>
