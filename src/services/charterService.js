@@ -5,6 +5,10 @@ export const charterService = {
     return await api.post(`/incidents/${incidentId}/charter-draft`)
   },
 
+  previewCharterDraft: async (incidentId) => {
+    return await api.post(`/incidents/${incidentId}/charter-preview`)
+  },
+
   createManualCharter: async (incidentId, data) => {
     return await api.post(`/incidents/${incidentId}/charters`, data)
   },
@@ -15,6 +19,10 @@ export const charterService = {
 
   getChartersByIncident: async (incidentId) => {
     return await api.get(`/incidents/${incidentId}/charters`)
+  },
+
+  getValidatedCharters: async () => {
+    return await api.get('/charters/validated')
   },
 
   updateCharter: async (id, data) => {

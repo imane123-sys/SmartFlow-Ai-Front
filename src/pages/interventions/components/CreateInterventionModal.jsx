@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import Modal from '../../../components/common/Modal'
 import Button from '../../../components/common/Button'
-import Input from '../../../components/common/Input'
 import interventionService from '../../../services/interventionService'
+import charterService from '../../../services/charterService'
 import userService from '../../../services/userService'
 import { useAuth } from '../../../context/AuthContext'
 import { mergeMutationResponse } from '../../../utils/formatters'
@@ -20,6 +20,8 @@ export const CreateInterventionModal = ({
   const [scheduledStartDate, setScheduledStartDate] = useState('')
   const [assignedAgentId, setAssignedAgentId] = useState('')
   const [agents, setAgents] = useState([])
+  const [validatedCharters, setValidatedCharters] = useState([])
+  const [charterLoading, setCharterLoading] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [agentLoading, setAgentLoading] = useState(false)
@@ -47,6 +49,22 @@ export const CreateInterventionModal = ({
         })
     }
   }, [isOpen, isAdmin, isManager])
+
+  useEffect(() => {
+    if (isOpen && !charter && (isAdmin || isManager)) {
+      setCharterLoading(true)
+      charterService.getValidatedCharters()
+        .then((res) => {
+          setValidatedCharters(Array.isArray(res) ? res : [])
+        })
+        .catch(() => {
+          setValidatedCharters([])
+        })
+        .finally(() => {
+          setCharterLoading(false)
+        })
+    }
+  }, [isOpen, charter, isAdmin, isManager])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -110,22 +128,48 @@ export const CreateInterventionModal = ({
           <div className="intervention-alert intervention-alert-info">
             <CheckCircle2 size={18} />
             <div>
-              <div style={{ fontWeight: 600 }}>Charte sélectionnée : #{charter.id} - {charter.title}</div>
+              <div style={{ fontWeight: 600 }}>
+                {charter.incidentReference || `#${charter.incidentId}`} — {charter.title}
+              </div>
               <div style={{ fontSize: '0.75rem', marginTop: '2px' }}>
-                Incident rattaché : {charter.incidentReference || `#${charter.incidentId}`}
+                Charte #{charter.id}
+                {charter.versionNumber ? ` (v${charter.versionNumber})` : ''}
               </div>
             </div>
           </div>
         ) : (
-          <Input
-            label="Identifiant de la charte validée *"
-            type="number"
-            value={charterId}
-            onChange={(e) => setCharterId(e.target.value)}
-            placeholder="Ex : 12"
-            required
-            helperText="La charte doit impérativement avoir été validée par un manager ou un administrateur."
-          />
+          <div>
+            <label className="input-label" htmlFor="charterSelect">
+              Numéro d'incident (charte validée) *
+            </label>
+            <select
+              id="charterSelect"
+              className="intervention-select-filter"
+              style={{ width: '100%' }}
+              value={charterId}
+              onChange={(e) => setCharterId(e.target.value)}
+              disabled={charterLoading || loading}
+            >
+              <option value="">
+                {charterLoading ? 'Chargement des chartes validées…' : 'Sélectionner un incident disposant d\'une charte validée'}
+              </option>
+              {validatedCharters.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.incidentReference} — {c.title}
+                  {c.versionNumber ? ` (v${c.versionNumber})` : ''}
+                </option>
+              ))}
+            </select>
+            {!charterLoading && validatedCharters.length === 0 ? (
+              <span className="input-helper-text">
+                Aucune charte validée disponible. La charte doit impérativement avoir été validée par un manager ou un administrateur.
+              </span>
+            ) : (
+              <span className="input-helper-text">
+                La charte doit impérativement avoir été validée par un manager ou un administrateur.
+              </span>
+            )}
+          </div>
         )}
 
         <div>

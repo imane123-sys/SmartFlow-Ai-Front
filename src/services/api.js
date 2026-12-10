@@ -1,33 +1,51 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api',
+  timeout: 45000
 })
 
-const collectMessages = (value, key = '') => {
-  if (typeof value === 'string') {
-    return value.trim() ? (key ? `${key} : ${value.trim()}` : value.trim()) : ''
+const FORBIDDEN_ERROR_FIELDS = new Set([
+  'timestamp',
+  'status',
+  'path',
+  'trace',
+  'exception',
+  'stack'
+])
+
+const collectDetails = (value, key = '') => {
+  if (typeof value === 'string' || typeof value === 'number') {
+    const text = String(value).trim()
+    if (!text) return ''
+    return key ? `${key} : ${text}` : text
   }
 
   if (Array.isArray(value)) {
-    return value.map((item) => collectMessages(item, key)).filter(Boolean).join(' • ')
+    return value.map((item) => collectDetails(item, key)).filter(Boolean).join(' • ')
   }
 
   if (value && typeof value === 'object') {
-    if (typeof value.message === 'string') {
-      return collectMessages(value.message, key)
-    }
-    if (typeof value.error === 'string') {
-      return collectMessages(value.error, key)
-    }
     return Object.entries(value)
-      .filter(([entryKey]) => !['timestamp', 'status', 'path'].includes(entryKey))
-      .map(([entryKey, entryValue]) => collectMessages(entryValue, entryKey || key))
+      .filter(([entryKey]) => !FORBIDDEN_ERROR_FIELDS.has(entryKey))
+      .map(([entryKey, entryValue]) => collectDetails(entryValue, entryKey))
       .filter(Boolean)
       .join(' • ')
   }
 
   return ''
+}
+
+const extractSafeMessage = (data) => {
+  if (!data || typeof data !== 'object') return ''
+
+  const primary = [data.message, data.error]
+    .filter((value) => typeof value === 'string' && value.trim())
+    .map((value) => value.trim())
+    .join(' • ')
+
+  const details = data.details ? collectDetails(data.details) : ''
+  return [primary, details].filter(Boolean).join(' • ')
 }
 
 api.interceptors.request.use(
@@ -69,8 +87,8 @@ api.interceptors.response.use(
       fallback = 'Vous n’avez pas les droits nécessaires pour accéder à cette ressource'
     }
 
-    const message = error.response
-      ? collectMessages(error.response.data) || fallback
+    const message = error.response && status < 500 && status !== 403
+      ? extractSafeMessage(error.response.data) || fallback
       : fallback
 
     const customError = new Error(message)

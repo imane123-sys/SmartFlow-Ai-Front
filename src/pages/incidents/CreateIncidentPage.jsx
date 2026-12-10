@@ -7,9 +7,7 @@ import serviceService from '../../services/serviceService'
 import attachmentService from '../../services/attachmentService'
 import Button from '../../components/common/Button'
 import Input from '../../components/common/Input'
-
-const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'pdf', 'txt', 'csv', 'docx', 'xlsx', 'log']
-const MAX_FILE_SIZE = 10 * 1024 * 1024
+import { ATTACHMENT_ACCEPT, validateAttachmentFile } from '../../utils/attachmentValidation'
 
 export const CreateIncidentPage = () => {
   const navigate = useNavigate()
@@ -56,22 +54,11 @@ export const CreateIncidentPage = () => {
       return
     }
 
-    const extension = selectedFile.name.split('.').pop().toLowerCase()
-    if (!ALLOWED_EXTENSIONS.includes(extension)) {
-      setFieldErrors((prev) => ({
-        ...prev,
-        file: `Format .${extension} non autorisé. Formats acceptés : ${ALLOWED_EXTENSIONS.join(', ')}`
-      }))
+    const validation = validateAttachmentFile(selectedFile)
+    if (!validation.valid) {
+      setFieldErrors((prev) => ({ ...prev, file: validation.error }))
       setFile(null)
-      return
-    }
-
-    if (selectedFile.size > MAX_FILE_SIZE) {
-      setFieldErrors((prev) => ({
-        ...prev,
-        file: 'La taille du fichier ne doit pas dépasser 10 Mo.'
-      }))
-      setFile(null)
+      e.target.value = ''
       return
     }
 
@@ -375,6 +362,7 @@ export const CreateIncidentPage = () => {
             <input
               id="attachment"
               type="file"
+              accept={ATTACHMENT_ACCEPT}
               onChange={handleFileChange}
               disabled={submitting}
               style={{ fontSize: '0.875rem' }}

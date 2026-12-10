@@ -11,6 +11,7 @@ import {
   FileText,
   Send,
   ShieldCheck,
+  Sparkles,
   Wrench,
   XCircle
 } from 'lucide-react'
@@ -50,6 +51,7 @@ export const CharterDetailsPage = () => {
   const [success, setSuccess] = useState('')
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [generatingDocument, setGeneratingDocument] = useState(false)
 
   const [decision, setDecision] = useState(null)
   const [rejectionReason, setRejectionReason] = useState('')
@@ -154,6 +156,51 @@ export const CharterDetailsPage = () => {
       setError(err.message || 'Impossible d’enregistrer la charte')
     } finally {
       setSaving(false)
+    }
+  }
+
+  const handleGenerateDocumentWithAi = async () => {
+    if (!charter?.incidentId) return
+    setGeneratingDocument(true)
+    setError('')
+    setSuccess('')
+
+    try {
+      const preview = await charterService.previewCharterDraft(charter.incidentId)
+
+      const aiSteps = Array.isArray(preview?.steps)
+        ? preview.steps
+            .map((step, index) => ({
+              stepOrder: step.stepOrder ?? index + 1,
+              title: step.title,
+              description: step.description,
+              ...(step.estimatedDurationMinutes !== null && step.estimatedDurationMinutes !== undefined
+                ? { estimatedDurationMinutes: step.estimatedDurationMinutes }
+                : {})
+            }))
+            .sort((left, right) => (left.stepOrder || 0) - (right.stepOrder || 0))
+        : []
+
+      if (aiSteps.length === 0) {
+        throw new Error('L’IA n’a renvoyé aucune étape pour ce document.')
+      }
+
+      const payload = {
+        title: preview?.title || charter.title,
+        objective: preview?.objective || charter.objective,
+        safetyPrecautions: preview?.safetyPrecautions || undefined,
+        requiredResources: preview?.requiredResources || undefined,
+        steps: aiSteps
+      }
+
+      const updated = await charterService.updateCharter(id, payload)
+      setCharter((current) => applyCharterResponse(current, updated, payload))
+      setSuccess('Document d’intervention généré par l’IA Gemini et enregistré.')
+      setTimeout(() => setSuccess(''), 5000)
+    } catch (err) {
+      setError(err.message || 'Impossible de générer le document avec l’IA')
+    } finally {
+      setGeneratingDocument(false)
     }
   }
 
@@ -333,8 +380,23 @@ export const CharterDetailsPage = () => {
         <div className="charter-grid-layout">
           <div className="charter-main-column">
             <div className="card charter-document-card">
-              <div className="card-header">
+              <div
+                className="card-header"
+                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}
+              >
                 <h3 className="card-title">Document d'intervention</h3>
+                {canEdit && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    icon={Sparkles}
+                    loading={generatingDocument}
+                    disabled={generatingDocument}
+                    onClick={handleGenerateDocumentWithAi}
+                  >
+                    Générer avec l'IA
+                  </Button>
+                )}
               </div>
 
               <section className="charter-section">

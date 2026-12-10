@@ -166,3 +166,4 @@ Les résultats détaillés et les limites de couverture sont décrits dans [docs
 - [API REST](docs/api.md)
 - [Guide utilisateur](docs/guide-utilisateur.md)
 - [Tests et vérifications](docs/tests.md)
+- [Audit de sécurité et de qualité](docs/audit-securite-qualite.md)

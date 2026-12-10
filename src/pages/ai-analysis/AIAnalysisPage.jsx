@@ -47,6 +47,7 @@ export const AIAnalysisPage = () => {
     setSelectedIncident(null)
     setSelectedAnalysisId(null)
     setIncidentAnalyses([])
+    setLoadingAnalyses(false)
     setAiError('')
   }, [])
 
@@ -58,16 +59,25 @@ export const AIAnalysisPage = () => {
     setLoadingAnalyses(true)
     setAiError('')
 
+    const isCurrentRequest = () =>
+      String(selectedIncidentRef.current?.id) === String(inc.id)
+
     try {
       const analyses = await aiAnalysisService.getAnalysesByIncident(inc.id)
+      if (!isCurrentRequest()) return
+
       setIncidentAnalyses(analyses || [])
       if (analyses && analyses.length > 0) {
         setSelectedAnalysisId(analyses[0].id)
       }
     } catch (err) {
-      setAiError(err.message || 'Impossible de charger les analyses pour cet incident.')
+      if (isCurrentRequest()) {
+        setAiError(err.message || 'Impossible de charger les analyses pour cet incident.')
+      }
     } finally {
-      setLoadingAnalyses(false)
+      if (isCurrentRequest()) {
+        setLoadingAnalyses(false)
+      }
     }
   }, [])
 

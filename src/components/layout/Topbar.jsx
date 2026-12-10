@@ -1,33 +1,13 @@
-import React, { useState, useEffect } from 'react'
+import React from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { LogOut, Bell, User } from 'lucide-react'
+import { LogOut, Bell } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import notificationService from '../../services/notificationService'
+import { useNotifications } from '../../context/NotificationContext'
 
 export const Topbar = () => {
   const { user, logout } = useAuth()
+  const { unreadCount } = useNotifications()
   const navigate = useNavigate()
-  const [unreadCount, setUnreadCount] = useState(null)
-
-  useEffect(() => {
-    let isMounted = true
-    const fetchUnreadCount = async () => {
-      try {
-        const response = await notificationService.getUnreadCount()
-        if (isMounted && response?.unreadCount !== undefined) {
-          setUnreadCount(response.unreadCount)
-        }
-      } catch {
-        return
-      }
-    }
-    if (user) {
-      fetchUnreadCount()
-    }
-    return () => {
-      isMounted = false
-    }
-  }, [user])
 
   const handleLogout = () => {
     logout()
@@ -51,25 +31,13 @@ export const Topbar = () => {
           to="/notifications"
           className="btn btn-outline btn-sm"
           style={{ position: 'relative', padding: '8px' }}
-          aria-label="Notifications"
+          aria-label={unreadCount > 0 ? `${unreadCount} notifications non lues` : 'Notifications'}
+          title={unreadCount > 0 ? `${unreadCount} notifications non lues` : 'Notifications'}
         >
           <Bell size={16} />
-          {typeof unreadCount === 'number' && unreadCount > 0 && (
-            <span
-              style={{
-                position: 'absolute',
-                top: '-4px',
-                right: '-4px',
-                background: 'var(--color-danger)',
-                color: '#ffffff',
-                borderRadius: '9999px',
-                fontSize: '10px',
-                fontWeight: 700,
-                padding: '1px 5px',
-                lineHeight: 1
-              }}
-            >
-              {unreadCount}
+          {unreadCount > 0 && (
+            <span className="topbar-notification-badge">
+              {unreadCount > 99 ? '99+' : unreadCount}
             </span>
           )}
         </Link>

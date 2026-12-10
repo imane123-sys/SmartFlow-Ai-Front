@@ -34,6 +34,7 @@ import Loading from '../../components/common/Loading'
 import EmptyState from '../../components/common/EmptyState'
 import Input from '../../components/common/Input'
 import { formatDateTime, formatDate } from '../../utils/formatters'
+import { ATTACHMENT_ACCEPT, validateAttachmentFile } from '../../utils/attachmentValidation'
 import { getCharterId } from '../charters/charterHelpers'
 import AiAnalysisCard from '../ai-analysis/components/AiAnalysisCard'
 
@@ -208,17 +209,14 @@ export const IncidentDetailsPage = () => {
     if (isAdmin || isManager) {
       const fetchFormOptions = async () => {
         try {
-          const [cats, srvs] = await Promise.all([
+          const [cats, srvs, agentList] = await Promise.all([
             categoryService.getAllCategories({ activeOnly: true }),
-            serviceService.getAllServices({ activeOnly: true })
+            serviceService.getAllServices({ activeOnly: true }),
+            userService.getAssignableAgents().catch(() => [])
           ])
           setCategories(cats || [])
           setServices(srvs || [])
-
-          if (isAdmin) {
-            const agentList = await userService.getAllUsers({ role: 'AGENT', active: true }).catch(() => [])
-            setAgents(agentList || [])
-          }
+          setAgents(agentList || [])
         } catch {
         }
       }
@@ -337,9 +335,37 @@ export const IncidentDetailsPage = () => {
     }
   }
 
+  const handleUploadFileChange = (e) => {
+    const selectedFile = e.target.files[0] || null
+    setError(null)
+
+    if (!selectedFile) {
+      setUploadFile(null)
+      return
+    }
+
+    const validation = validateAttachmentFile(selectedFile)
+    if (!validation.valid) {
+      setError(validation.error)
+      setUploadFile(null)
+      e.target.value = ''
+      return
+    }
+
+    setUploadFile(selectedFile)
+  }
+
   const handleUploadAttachment = async (e) => {
     e.preventDefault()
     if (!uploadFile) return
+
+    const validation = validateAttachmentFile(uploadFile)
+    if (!validation.valid) {
+      setError(validation.error)
+      setUploadFile(null)
+      return
+    }
+
     setUploading(true)
     setError(null)
 
@@ -718,7 +744,8 @@ export const IncidentDetailsPage = () => {
               <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                 <input
                   type="file"
-                  onChange={(e) => setUploadFile(e.target.files[0] || null)}
+                  accept={ATTACHMENT_ACCEPT}
+                  onChange={handleUploadFileChange}
                   disabled={uploading}
                   style={{ fontSize: '0.813rem' }}
                 />
