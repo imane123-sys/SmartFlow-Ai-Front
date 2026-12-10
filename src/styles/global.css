@@ -6,6 +6,7 @@
 @import "./charters.css";
 @import "./interventions.css";
 @import "./notifications.css";
+@import "./users.css";
 
 *,
 *::before,

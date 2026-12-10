@@ -8,16 +8,20 @@ import {
   AlertOctagon,
   Activity,
   Hourglass,
-  RotateCw
+  RotateCw,
+  PlusCircle,
+  CheckCircle2
 } from 'lucide-react'
 import { useAuth } from '../../../context/AuthContext'
 import dashboardService from '../../../services/dashboardService'
 import incidentService from '../../../services/incidentService'
+import serviceService from '../../../services/serviceService'
 import StatCard from './StatCard'
 import DistributionCard from './DistributionCard'
 import RecentIncidentsTable from './RecentIncidentsTable'
 import Loading from '../../../components/common/Loading'
 import Button from '../../../components/common/Button'
+import UserFormModal from '../../users/components/UserFormModal'
 import { incidentStatusConfig, priorityConfig } from '../../../utils/formatters'
 
 export const AdminManagerDashboard = () => {
@@ -32,6 +36,10 @@ export const AdminManagerDashboard = () => {
   const [priorityDistribution, setPriorityDistribution] = useState([])
   const [interventionMetrics, setInterventionMetrics] = useState(null)
   const [recentIncidents, setRecentIncidents] = useState([])
+
+  const [isUserModalOpen, setIsUserModalOpen] = useState(false)
+  const [userServices, setUserServices] = useState([])
+  const [userNotice, setUserNotice] = useState('')
 
   const getPeriodParams = useCallback(() => {
     if (period === 'all') return {}
@@ -111,6 +119,23 @@ export const AdminManagerDashboard = () => {
     }
   })
 
+  const openUserModal = async () => {
+    setIsUserModalOpen(true)
+    if (userServices.length === 0) {
+      try {
+        const response = await serviceService.getAllServices({ activeOnly: true })
+        setUserServices(Array.isArray(response) ? response : response?.content || [])
+      } catch {
+        setUserServices([])
+      }
+    }
+  }
+
+  const handleUserCreated = () => {
+    setUserNotice('Utilisateur créé avec succès.')
+    window.setTimeout(() => setUserNotice(''), 4000)
+  }
+
   return (
     <div>
       <div className="dashboard-toolbar">
@@ -126,6 +151,17 @@ export const AdminManagerDashboard = () => {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          {isAdmin && (
+            <Button
+              variant="primary"
+              size="sm"
+              icon={PlusCircle}
+              onClick={openUserModal}
+            >
+              Nouvel utilisateur
+            </Button>
+          )}
+
           <div className="dashboard-filter-group">
             <button
               type="button"
@@ -179,6 +215,13 @@ export const AdminManagerDashboard = () => {
         >
           <AlertTriangle size={18} />
           <span>{error}</span>
+        </div>
+      )}
+
+      {userNotice && (
+        <div className="user-banner user-banner-success">
+          <CheckCircle2 size={18} />
+          <span>{userNotice}</span>
         </div>
       )}
 
@@ -272,6 +315,14 @@ export const AdminManagerDashboard = () => {
           />
         </>
       )}
+
+      <UserFormModal
+        isOpen={isUserModalOpen}
+        onClose={() => setIsUserModalOpen(false)}
+        onSuccess={handleUserCreated}
+        user={null}
+        services={userServices}
+      />
     </div>
   )
 }
